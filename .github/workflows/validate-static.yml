@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - rebuild/kairos-global-clean-start
+      - main
   pull_request:
     branches:
       - main
@@ -72,3 +73,21 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+  deploy-production:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare production static output
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp index.html 404.html robots.txt sitemap.xml _headers dist/
+          cp -r en pt-br es assets dist/
+      - name: Deploy KAIROS Global to production Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --name sparkling-tooth-1103
