@@ -1,4 +1,4 @@
-name: KAIROS Global Static Validation
+name: KAIROS Global Static Validation and Preview
 on:
   push:
     branches:
@@ -22,6 +22,7 @@ jobs:
           test -s assets/js/global.js
           test -s robots.txt
           test -s sitemap.xml
+          test -s wrangler.jsonc
           python - <<'PY'
           from pathlib import Path
           pages = {
@@ -46,5 +47,26 @@ jobs:
           sitemap = Path("sitemap.xml").read_text(encoding="utf-8")
           for locale in ("/", "/en/", "/pt-br/", "/es/"):
               assert f"https://kairosone.shop{locale}" in sitemap, f"Missing sitemap URL {locale}"
+          cfg = Path("wrangler.jsonc").read_text(encoding="utf-8")
+          assert '"name": "kairos-global-preview"' in cfg, "Preview Worker name must remain isolated"
+          assert '"directory": "./dist"' in cfg, "Preview must deploy only the built static directory"
           print("KAIROS Global static validation passed.")
           PY
+  deploy-preview:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/kairos-global-clean-start'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated static output
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp index.html 404.html robots.txt sitemap.xml _headers dist/
+          cp -r en pt-br es assets dist/
+      - name: Deploy isolated preview Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
