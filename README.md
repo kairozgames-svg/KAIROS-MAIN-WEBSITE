@@ -1,24 +1,27 @@
-# KAIROS Main Website
+# KAIROS GLOBAL
 
-Institutional website for the KAIROS digital technology ecosystem.
+Institutional portal for the KAIROS technology ecosystem.
 
-## Stack
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Cloudflare Pages compatible (static deployment)
+## Languages
+- / and /pt-br/: Brazilian Portuguese
+- /en/: English
+- /es/: Spanish
 
-## Local preview
-Open `index.html directly in a browser, or run a local static server from the repository root.
+## Technology
+Semantic HTML5, responsive CSS3 and vanilla JavaScript. This is a static website. No database, server-side runtime or build command is required for the institutional portal.
 
 ## Project structure
-- `index.html`: institutional homepage
-- `assets/css/styles.css`: responsive visual system
-- `assets/js/main.js`: mobile navigation and footer year
-- `assets/favicon.svg`: KAIROS favicon
+- index.html: Portuguese homepage
+- pt-br/index.html, en/index.html, es/index.html: localized pages
+- assets/css/global.css: midnight navy, electric blue and neon cyan design system
+- assets/js/global.js: mobile navigation, language selector and dynamic year
+- robots.txt, sitemap.xml, _headers: crawler and response-header configuration
 
-## Deployment
-Connect this GitHub repository to Cloudflare Pages. Use the repository root as the build directory and leave the build command empty because this is a static site.
+## Local preview
+Serve the repository root using any static HTTP server.
 
-## Notes
-The site links to the existing KAIROS legal/documentation portal for the SEO Intelligence product, privacy policy and terms.
+## Deployment boundary
+The site must be deployed as an independent static preview. Do not point this repository at the existing sparkling-tooth-1103 production Worker. Do not modify the KAIROS SEO Intelligence service, its integrations, databases, DNS or other KAIROS projects.
+
+## Before production
+Review all portfolio entries, official contact channels and legal links. Run accessibility, link, SEO and mobile checks against the preview. Obtain explicit approval before changing the production domain or Worker.
